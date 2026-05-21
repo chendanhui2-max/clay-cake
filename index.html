@@ -1,0 +1,2988 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>手工粘土蛋糕工坊</title>
+  <style>
+    :root {
+      --cream: #fff8ee;
+      --glass: rgba(255, 255, 255, 0.68);
+      --glass-strong: rgba(255, 255, 255, 0.84);
+      --ink: #6d5b63;
+      --muted: #927f88;
+      --pink: #ffd7e5;
+      --mint: #dff4e8;
+      --butter: #fff0bd;
+      --blue: #e2f0ff;
+      --shadow: 0 18px 44px rgba(210, 176, 197, 0.22), 0 10px 26px rgba(182, 205, 222, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: "Nunito", "Quicksand", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(255, 222, 233, 0.75), transparent 28%),
+        radial-gradient(circle at 90% 18%, rgba(226, 240, 255, 0.72), transparent 30%),
+        linear-gradient(135deg, #fff6ee, #fff7fb 48%, #f3f7ef);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: var(--ink);
+      border: 0;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 94px minmax(360px, 1fr) 320px;
+      grid-template-rows: 72px minmax(0, 1fr) 96px;
+      gap: 14px;
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+    }
+
+    .glass {
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.76);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.48));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px) saturate(1.08);
+      -webkit-backdrop-filter: blur(18px) saturate(1.08);
+    }
+
+    .topbar {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(82px, 1fr));
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .step-pill {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.54);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+      box-shadow: inset 0 -8px 16px rgba(255, 220, 234, 0.16);
+    }
+
+    .step-pill:hover,
+    .soft-btn:hover,
+    .tool-btn:hover,
+    .deco-btn:hover {
+      transform: translateY(-1px) scale(1.02);
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .step-pill:active,
+    .soft-btn:active,
+    .tool-btn:active,
+    .deco-btn:active {
+      transform: scale(0.96);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #ffe7f0;
+      color: #a8768c;
+      font-size: 11px;
+      font-weight: 950;
+    }
+
+    .step-pill.done .step-num {
+      background: #e3f5ea;
+      color: #6f9a7d;
+    }
+
+    .step-pill.active {
+      background: linear-gradient(145deg, #fff0f6, #ecf8ff);
+      color: #725867;
+      box-shadow: 0 12px 26px rgba(255, 194, 220, 0.22);
+    }
+
+    .music-btn {
+      width: 54px;
+      height: 48px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #fff4f8, #ecf8ff);
+      box-shadow: 0 10px 24px rgba(215, 184, 211, 0.24);
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .tool-rail {
+      grid-row: 2 / 4;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 10px;
+      overflow: auto;
+    }
+
+    .tool-btn {
+      min-height: 58px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.58);
+      box-shadow: 0 8px 18px rgba(206, 176, 207, 0.18);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 850;
+      transition: transform 160ms ease, background 160ms ease;
+    }
+
+    .tool-btn svg {
+      width: 26px;
+      height: 26px;
+      overflow: visible;
+    }
+
+    .tool-btn.active {
+      background: linear-gradient(145deg, #ffeaf2, #eaf7ff);
+      outline: 2px solid rgba(245, 184, 211, 0.36);
+    }
+
+    .stage {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 22px;
+      touch-action: none;
+      background: #fff4e8;
+    }
+
+    .side {
+      min-width: 0;
+      min-height: 0;
+      padding: 14px;
+      overflow: auto;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 10px;
+      color: #6d5b63;
+      font-size: 15px;
+      font-weight: 950;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      margin: 0 0 12px;
+    }
+
+    .meters {
+      display: grid;
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .meter {
+      display: grid;
+      grid-template-columns: 58px 1fr 42px;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .bar {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 2px 8px rgba(199, 170, 191, 0.18);
+    }
+
+    .fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffd7e5, #fff0bd, #dff4e8);
+      transition: width 180ms ease;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .soft-btn {
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.62);
+      box-shadow: 0 8px 18px rgba(203, 179, 209, 0.18);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 900;
+      transition: transform 160ms ease, background 160ms ease;
+    }
+
+    .soft-btn.primary {
+      background: linear-gradient(145deg, #fff0f6, #eaf7ff);
+    }
+
+    .soft-btn.warn {
+      background: linear-gradient(145deg, #fff6e0, #fff0f6);
+    }
+
+    .bottom {
+      grid-column: 2 / 4;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+
+    .deco-strip {
+      display: flex;
+      gap: 9px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      min-width: 0;
+    }
+
+    .deco-btn {
+      flex: 0 0 auto;
+      min-width: 70px;
+      height: 52px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.62);
+      box-shadow: 0 8px 18px rgba(203, 179, 209, 0.18);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 900;
+      transition: transform 160ms ease, background 160ms ease;
+    }
+
+    .deco-btn.active {
+      background: linear-gradient(145deg, #ffeaf2, #ebf8ff);
+      outline: 2px solid rgba(245, 184, 211, 0.36);
+    }
+
+    .quick {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(255, 246, 250, 0.22);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    .modal-layer.show {
+      display: grid;
+    }
+
+    .tutorial {
+      width: min(520px, 100%);
+      border-radius: 28px;
+      border: 2px dashed rgba(233, 145, 184, 0.7);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 249, 252, 0.78));
+      box-shadow: 0 26px 70px rgba(205, 164, 196, 0.28);
+      padding: 22px;
+      color: #705d66;
+    }
+
+    .tutorial h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .tutorial p {
+      margin: 0 0 14px;
+      line-height: 1.7;
+      color: #8a7680;
+      font-size: 14px;
+    }
+
+    .tutorial-visual {
+      height: 88px;
+      margin: 12px 0 16px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 22% 50%, #fff0bd 0 15px, transparent 16px),
+        radial-gradient(circle at 40% 52%, #fffef8 0 18px, transparent 19px),
+        radial-gradient(circle at 60% 50%, #e9a9b8 0 15px, transparent 16px),
+        linear-gradient(135deg, rgba(255, 236, 245, 0.82), rgba(232, 247, 239, 0.72));
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tutorial-visual::after {
+      content: "";
+      position: absolute;
+      width: 60px;
+      height: 34px;
+      right: 38px;
+      top: 26px;
+      border-radius: 999px;
+      border: 3px solid rgba(180, 138, 160, 0.28);
+      transform: rotate(-12deg);
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: #806d77;
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: 0 10px 24px rgba(198, 168, 202, 0.22);
+      font-size: 13px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 940px) {
+      html,
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        min-height: 100dvh;
+        height: auto;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(380px, 58dvh) auto auto auto;
+        padding: 10px 10px calc(86px + env(safe-area-inset-bottom));
+      }
+
+      .topbar,
+      .bottom {
+        grid-column: 1;
+      }
+
+      .steps {
+        grid-template-columns: repeat(6, minmax(92px, 1fr));
+        overflow-x: auto;
+      }
+
+      .tool-rail {
+        grid-row: auto;
+        flex-direction: row;
+        overflow-x: auto;
+      }
+
+      .tool-btn {
+        flex: 0 0 72px;
+      }
+
+      .side {
+        max-height: none;
+      }
+
+      .bottom {
+        position: fixed;
+        z-index: 12;
+        left: 10px;
+        right: 10px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar glass">
+      <div class="steps" id="stepBar"></div>
+      <button class="music-btn" id="musicBtn" type="button" aria-label="音乐开关">♪</button>
+    </header>
+
+    <aside class="tool-rail glass" id="toolRail"></aside>
+
+    <main class="stage glass">
+      <canvas id="gameCanvas" aria-label="手工粘土蛋糕工坊画布"></canvas>
+      <div class="toast" id="toast"></div>
+    </main>
+
+    <aside class="side glass">
+      <h2 class="panel-title"><span id="panelTitle">调色与蛋糕胚</span><span id="stageMini">1/6</span></h2>
+      <p class="hint" id="stageHint">按住三色粘土画圈揉捏，颜色会从条纹慢慢混成暖米黄。</p>
+      <div class="meters">
+        <div class="meter"><span>混色</span><div class="bar"><div class="fill" id="mixFill"></div></div><output id="mixValue">0%</output></div>
+        <div class="meter"><span>湿度</span><div class="bar"><div class="fill" id="moistFill"></div></div><output id="moistValue">80</output></div>
+        <div class="meter"><span>厚度</span><div class="bar"><div class="fill" id="thickFill"></div></div><output id="thickValue">8mm</output></div>
+        <div class="meter"><span>软度</span><div class="bar"><div class="fill" id="softFill"></div></div><output id="softValue">20</output></div>
+      </div>
+      <div class="actions" id="actions"></div>
+    </aside>
+
+    <footer class="bottom glass">
+      <div class="deco-strip" id="decoStrip"></div>
+      <div class="quick">
+        <button class="soft-btn" id="tutorialBtn" type="button">教程</button>
+        <button class="soft-btn primary" id="photoBtn" type="button">拍照</button>
+        <button class="soft-btn warn" id="resetBtn" type="button">重做</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-layer show" id="modalLayer">
+    <section class="tutorial">
+      <h2 id="tutorialTitle">第一步：调色与制作蛋糕胚</h2>
+      <p id="tutorialText"></p>
+      <div class="tutorial-visual" aria-hidden="true"></div>
+      <button class="soft-btn primary" id="startTutorialBtn" type="button">开始制作</button>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const toastEl = document.getElementById("toast");
+      const stepBar = document.getElementById("stepBar");
+      const toolRail = document.getElementById("toolRail");
+      const actionsEl = document.getElementById("actions");
+      const decoStrip = document.getElementById("decoStrip");
+      const modalLayer = document.getElementById("modalLayer");
+      const tutorialTitle = document.getElementById("tutorialTitle");
+      const tutorialText = document.getElementById("tutorialText");
+      const panelTitle = document.getElementById("panelTitle");
+      const stageHint = document.getElementById("stageHint");
+      const stageMini = document.getElementById("stageMini");
+
+      const TAU = Math.PI * 2;
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const uid = () => Math.random().toString(36).slice(2, 9);
+
+      let W = 1000;
+      let H = 720;
+      let dpr = 1;
+      let lastTime = performance.now();
+      let toastTimer = 0;
+      let audioCtx = null;
+      let musicTimer = null;
+      let musicBus = null;
+      let musicDelay = null;
+      let musicVoices = [];
+
+      const stages = [
+        { key: "color", label: "调色", title: "第一步：调色与制作蛋糕胚" },
+        { key: "cake", label: "蛋糕胚", title: "第二步：戳孔与烤色" },
+        { key: "strawberry", label: "草莓", title: "第三步：制作草莓" },
+        { key: "assemble", label: "组装", title: "第四步：组装圆蛋糕" },
+        { key: "cut", label: "切块", title: "第五步：切出三角块" },
+        { key: "decorate", label: "装饰", title: "第六步：最终装饰" }
+      ];
+
+      const tutorials = {
+        color: "按住三色粘土画小圈揉捏，颜色会从白、黄、赭石条纹逐渐混成暖米黄。混色完成后，用滚轮或横向拖动擀薄，再用圆切模切出两片蛋糕胚。",
+        cake: "选择牙刷在蛋糕胚上轻点或轻扫，做出密集海绵孔；再换色粉刷沿边缘来回扫，让边缘出现深黄到浅棕的烘焙渐变。",
+        strawberry: "把红色粘土搓成胖水滴，用细节针戳出不均匀种子坑，再点击叶子球贴上五片嫩绿叶。至少做三颗草莓。",
+        assemble: "先点击护手霜让白粘土变软，再把奶油条、草莓和两片蛋糕胚拖到转盘上。零件会自动吸附成完整圆蛋糕。",
+        cut: "点击半干定型后，使用美工刀从边缘画到圆心，再画第二刀。切块会分离出来；随后补切面气孔、奶油条和草莓截面。",
+        decorate: "用裱花袋在三角块上挤星形奶油，摆上最后一颗草莓；选择糖霜筛撒粉，再用亮油刷只刷水果和奶油。"
+      };
+
+      const toolDefs = [
+        { key: "hand", label: "揉捏", stage: ["color", "strawberry", "assemble"] },
+        { key: "roller", label: "擀棒", stage: ["color"] },
+        { key: "cutter", label: "圆切模", stage: ["color"] },
+        { key: "toothbrush", label: "牙刷", stage: ["cake", "cut"] },
+        { key: "brush", label: "色粉刷", stage: ["cake", "cut"] },
+        { key: "needle", label: "细节针", stage: ["strawberry"] },
+        { key: "cream", label: "裱花袋", stage: ["decorate"] },
+        { key: "knife", label: "美工刀", stage: ["cut"] },
+        { key: "sifter", label: "糖霜", stage: ["decorate"] },
+        { key: "gloss", label: "亮油刷", stage: ["decorate"] }
+      ];
+
+      const decorationTypes = [
+        ["sprinkle", "糖粒"], ["strawberry", "草莓"], ["strawberrySlice", "莓片"], ["blueberry", "蓝莓"],
+        ["kiwi", "奇异果"], ["orange", "橙片"], ["macaron", "马卡龙"], ["chocolate", "巧克力"],
+        ["cookie", "曲奇"], ["heart", "爱心"], ["star", "星星"], ["flag", "小旗"], ["candle", "蜡烛"]
+      ];
+
+      const gameState = {
+        stage: "color",
+        musicOn: true,
+        clayColor: { r: 245, g: 214, b: 152 },
+        cakeLayers: [],
+        strawberries: [],
+        assembledCake: { x: 0, y: 0, layers: [], creamFilling: [], topCream: [], strawberries: [], dry: false },
+        slicedCake: null,
+        cutLines: [],
+        decorations: [],
+        toolInUse: "hand",
+        moisture: 80,
+        thickness: 8,
+        mixProgress: 0,
+        softness: 20,
+        sprayUsed: {},
+        stageDone: {},
+        selectedObject: null,
+        particles: []
+      };
+
+      const clay = {
+        x: 0,
+        y: 0,
+        r: 70,
+        scaleX: 1,
+        scaleY: 1,
+        targetX: 1,
+        targetY: 1,
+        angle: 0,
+        restScaleX: 1,
+        restScaleY: 1,
+        points: [],
+        active: false,
+        fixed: false,
+        last: null,
+        shape: "ball",
+        strawberrySeeds: 0,
+        leavesAttached: 0
+      };
+
+      const pointer = {
+        x: 0,
+        y: 0,
+        down: false,
+        id: null,
+        action: null,
+        drag: null,
+        path: [],
+        lastMove: 0,
+        toolVisible: false,
+        toolAngle: 0
+      };
+
+      function init() {
+        resizeCanvas();
+        initClayBlob();
+        seedParticles();
+        renderStepBar();
+        renderToolRail();
+        renderDecoStrip();
+        renderPanel();
+        showTutorial("color");
+        bindEvents();
+        requestAnimationFrame(loop);
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = Math.max(360, rect.width);
+        H = Math.max(360, rect.height);
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        clay.x = W * 0.5;
+        clay.y = H * 0.42;
+        clay.r = clamp(Math.min(W, H) * 0.09, 46, 76);
+        gameState.assembledCake.x = W * 0.5;
+        gameState.assembledCake.y = H * 0.55;
+      }
+
+      function initClayBlob() {
+        clay.points = Array.from({ length: 18 }, (_, i) => {
+          const angle = i * TAU / 18;
+          const rest = 1 + Math.sin(i * 1.7) * 0.018 + (Math.random() - 0.5) * 0.016;
+          return { angle, current: rest, target: rest, rest };
+        });
+      }
+
+      function bindEvents() {
+        window.addEventListener("resize", resizeCanvas);
+        canvas.addEventListener("pointerdown", onPointerDown);
+        canvas.addEventListener("pointermove", onPointerMove);
+        canvas.addEventListener("pointerup", onPointerUp);
+        canvas.addEventListener("pointercancel", onPointerUp);
+        canvas.addEventListener("wheel", onWheel, { passive: false });
+        canvas.addEventListener("touchmove", event => event.preventDefault(), { passive: false });
+        document.getElementById("musicBtn").addEventListener("click", toggleMusic);
+        document.getElementById("tutorialBtn").addEventListener("click", () => showTutorial(gameState.stage));
+        document.getElementById("startTutorialBtn").addEventListener("click", () => {
+          modalLayer.classList.remove("show");
+          ensureAudio();
+          if (gameState.musicOn) startMusic();
+        });
+        document.getElementById("photoBtn").addEventListener("click", exportPNG);
+        document.getElementById("resetBtn").addEventListener("click", resetGame);
+      }
+
+      function renderStepBar() {
+        stepBar.innerHTML = "";
+        stages.forEach((stage, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "step-pill";
+          btn.dataset.stage = stage.key;
+          btn.innerHTML = `<span class="step-num">${gameState.stageDone[stage.key] ? "✓" : index + 1}</span><span>${stage.label}</span>`;
+          btn.addEventListener("click", () => showTutorial(stage.key));
+          stepBar.appendChild(btn);
+        });
+        refreshStepClasses();
+      }
+
+      function refreshStepClasses() {
+        document.querySelectorAll(".step-pill").forEach(btn => {
+          const key = btn.dataset.stage;
+          btn.classList.toggle("active", key === gameState.stage);
+          btn.classList.toggle("done", Boolean(gameState.stageDone[key]));
+          const index = stages.findIndex(stage => stage.key === key);
+          btn.querySelector(".step-num").textContent = gameState.stageDone[key] ? "✓" : index + 1;
+        });
+      }
+
+      function renderToolRail() {
+        toolRail.innerHTML = "";
+        toolDefs.forEach(tool => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tool-btn";
+          btn.dataset.tool = tool.key;
+          btn.innerHTML = `${toolIconSvg(tool.key)}<span>${tool.label}</span>`;
+          btn.addEventListener("click", () => setTool(tool.key));
+          toolRail.appendChild(btn);
+        });
+        refreshToolRail();
+      }
+
+      function refreshToolRail() {
+        document.querySelectorAll(".tool-btn").forEach(btn => {
+          const def = toolDefs.find(tool => tool.key === btn.dataset.tool);
+          const enabled = def.stage.includes(gameState.stage);
+          btn.style.opacity = enabled ? "1" : "0.42";
+          btn.classList.toggle("active", btn.dataset.tool === gameState.toolInUse);
+        });
+      }
+
+      function renderDecoStrip() {
+        decoStrip.innerHTML = "";
+        decorationTypes.forEach(([type, label]) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "deco-btn";
+          btn.dataset.deco = type;
+          btn.textContent = label;
+          btn.addEventListener("click", () => {
+            gameState.activeDecoration = type;
+            setStage("decorate", false);
+            setTool("hand");
+            toast(`${label} 已放到手边，点击蛋糕摆放`);
+          });
+          decoStrip.appendChild(btn);
+        });
+      }
+
+      function renderPanel() {
+        const stage = stages.find(item => item.key === gameState.stage);
+        panelTitle.textContent = stage.title;
+        stageMini.textContent = `${stages.findIndex(item => item.key === gameState.stage) + 1}/6`;
+        stageHint.textContent = currentHint();
+        document.getElementById("mixFill").style.width = `${gameState.mixProgress}%`;
+        document.getElementById("mixValue").textContent = `${Math.round(gameState.mixProgress)}%`;
+        document.getElementById("moistFill").style.width = `${gameState.moisture}%`;
+        document.getElementById("moistValue").textContent = Math.round(gameState.moisture);
+        document.getElementById("thickFill").style.width = `${clamp((14 - gameState.thickness) / 10 * 100, 0, 100)}%`;
+        document.getElementById("thickValue").textContent = `${gameState.thickness.toFixed(1)}mm`;
+        document.getElementById("softFill").style.width = `${gameState.softness}%`;
+        document.getElementById("softValue").textContent = Math.round(gameState.softness);
+        renderActions();
+        refreshStepClasses();
+        refreshToolRail();
+      }
+
+      function currentHint() {
+        if (gameState.stage === "color") return "画圈揉捏调色；滚轮或横拖擀薄；厚度 5-7mm 时点击切割，做出两片圆蛋糕胚。";
+        if (gameState.stage === "cake") return "先用牙刷戳满海绵气孔，再用色粉刷沿边缘扫烤色。两片都处理好后进入草莓。";
+        if (gameState.stage === "strawberry") return "搓出胖水滴、戳种子坑、贴五片叶子。至少做三颗草莓。";
+        if (gameState.stage === "assemble") return "点击护手霜提升软度，拖动蛋糕胚、奶油条和草莓到转盘，零件会自动吸附组装。";
+        if (gameState.stage === "cut") return "半干后用美工刀画两条半径切出三角块，再补切面气孔、奶油与草莓截面。";
+        if (gameState.stage === "decorate") return "挤奶油花、摆草莓、撒糖霜、刷亮油。成品会进入展示模式。";
+        return "慢慢做，没有失败。";
+      }
+
+      function renderActions() {
+        const buttons = [];
+        const add = (label, fn, cls = "") => buttons.push({ label, fn, cls });
+        if (gameState.stage === "color") {
+          add("喷水 +10 湿度", sprayWater);
+          add("定型粘土", freezeClayIfReady);
+          add("圆切模切割", cutCakeDisc, "primary");
+          add("进入戳孔烤色", goToCakeStage);
+        } else if (gameState.stage === "cake") {
+          add("切换牙刷", () => setTool("toothbrush"));
+          add("切换色粉刷", () => setTool("brush"));
+          add("自动补细节", autoFinishCakeLayers, "primary");
+          add("进入做草莓", goToStrawberryStage);
+        } else if (gameState.stage === "strawberry") {
+          add("定型草莓", formStrawberry, "primary");
+          add("贴叶子", attachLeaves);
+          add("再做一颗", resetStrawberryClay);
+          add("进入组装", goToAssembleStage);
+        } else if (gameState.stage === "assemble") {
+          add("点护手霜", addHandCream);
+          add("自动搓奶油条", makeCreamRopes, "primary");
+          add("自动填充夹层", autoAssembleCake);
+          add("半干并切块", goToCutStage);
+        } else if (gameState.stage === "cut") {
+          add("半干定型", dryCake, "primary");
+          add("切出三角块", cutTriangleSlice);
+          add("补切面细节", finishCutFace);
+          add("进入装饰", goToDecorateStage);
+        } else if (gameState.stage === "decorate") {
+          add("切换裱花袋", () => setTool("cream"));
+          add("切换糖霜筛", () => setTool("sifter"));
+          add("切换亮油刷", () => setTool("gloss"));
+          add("完成展示", enterShowcaseMode, "primary");
+        }
+        actionsEl.innerHTML = "";
+        buttons.forEach(item => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `soft-btn ${item.cls || ""}`;
+          btn.textContent = item.label;
+          btn.addEventListener("click", item.fn);
+          actionsEl.appendChild(btn);
+        });
+      }
+
+      function goToCakeStage() {
+        if (gameState.cakeLayers.length < 2) {
+          toast("先切出两片圆蛋糕胚");
+          return;
+        }
+        nextStage("color", "cake");
+      }
+
+      function goToStrawberryStage() {
+        const ready = gameState.cakeLayers.length >= 2 && gameState.cakeLayers.every(layer => layer.spongeDone && layer.toastDone);
+        if (!ready) {
+          toast("两片蛋糕胚都要戳孔并刷好烤色");
+          return;
+        }
+        nextStage("cake", "strawberry");
+      }
+
+      function goToAssembleStage() {
+        const finished = gameState.strawberries.filter(strawberry => strawberry.leavesAttached).length;
+        if (finished < 3) {
+          toast("至少做三颗带叶子的草莓");
+          return;
+        }
+        nextStage("strawberry", "assemble");
+      }
+
+      function goToCutStage() {
+        autoAssembleIfReady();
+        if (!gameState.assembledCake.layers.length) {
+          toast("先把两片蛋糕胚、奶油条和草莓拖到转盘上");
+          return;
+        }
+        dryCake();
+        nextStage("assemble", "cut");
+      }
+
+      function goToDecorateStage() {
+        if (!gameState.slicedCake) cutTriangleSlice();
+        if (!gameState.slicedCake.cutStrawberry) finishCutFace();
+        nextStage("cut", "decorate");
+      }
+
+      function showTutorial(stageKey) {
+        const stage = stages.find(item => item.key === stageKey);
+        tutorialTitle.textContent = stage.title;
+        tutorialText.textContent = tutorials[stageKey];
+        modalLayer.classList.add("show");
+      }
+
+      function setStage(stage, withTutorial = true) {
+        gameState.stage = stage;
+        gameState.cutLines = stage === "cut" ? gameState.cutLines : [];
+        if (!toolDefs.find(tool => tool.key === gameState.toolInUse)?.stage.includes(stage)) {
+          const first = toolDefs.find(tool => tool.stage.includes(stage));
+          if (first) gameState.toolInUse = first.key;
+        }
+        if (stage === "strawberry") resetStrawberryClay(false);
+        if (stage === "assemble") prepareAssemblyParts();
+        renderPanel();
+        if (withTutorial) showTutorial(stage);
+      }
+
+      function nextStage(done, next) {
+        gameState.stageDone[done] = true;
+        setStage(next, true);
+        softSound("ding");
+      }
+
+      function completeStage(done, next) {
+        nextStage(done, next);
+      }
+
+      function setTool(tool) {
+        gameState.toolInUse = tool;
+        pointer.toolVisible = false;
+        renderPanel();
+      }
+
+      function toast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1500);
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.033, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      function update(dt) {
+        updateClay(dt);
+        updateSliceSeparation(dt);
+        updateParticles(dt);
+      }
+
+      function updateClay(dt) {
+        if (clay.fixed) return;
+        const elasticity = gameState.moisture > 60 ? 0.18 : gameState.moisture > 30 ? 0.08 : 0.025;
+        const memory = gameState.moisture > 60 ? 0.18 : gameState.moisture > 30 ? 0.5 : 0.88;
+        clay.targetX = lerp(1, clay.restScaleX, memory);
+        clay.targetY = lerp(1, clay.restScaleY, memory);
+        clay.scaleX += (clay.targetX - clay.scaleX) * elasticity;
+        clay.scaleY += (clay.targetY - clay.scaleY) * elasticity;
+        clay.points.forEach(point => {
+          point.target = point.rest;
+          point.current += (point.target - point.current) * elasticity;
+        });
+      }
+
+      function updateParticles(dt) {
+        gameState.particles.forEach(p => {
+          p.y += p.vy * dt;
+          p.x += Math.sin(p.y * 0.02 + p.seed) * p.sway * dt;
+          p.spin += p.spinSpeed * dt;
+          if (p.y > H + 20) Object.assign(p, makeParticle(false));
+        });
+      }
+
+      function updateSliceSeparation(dt) {
+        const s = gameState.slicedCake;
+        if (!s) return;
+        const ease = 1 - Math.pow(0.0015, dt);
+        s.x += (s.targetX - s.x) * ease;
+        s.y += (s.targetY - s.y) * ease;
+        s.rotation += (s.targetRotation - s.rotation) * ease;
+        s.separation = clamp(s.separation + dt * 1.8, 0, 1);
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, H);
+        drawBackground();
+        drawTurntable();
+        drawGameObjects();
+        drawToolCursor();
+        if (gameState.stage === "show") drawParticles();
+      }
+
+      function drawBackground() {
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, "#faead8");
+        bg.addColorStop(1, "#e9cda9");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        for (let y = 0; y < H; y += 18) {
+          ctx.strokeStyle = `rgba(158, 112, 72, ${0.055 + (y % 54) / 1400})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 24) {
+            const yy = y + Math.sin(x * 0.018 + y * 0.08) * 2.4;
+            if (x === 0) ctx.moveTo(x, yy);
+            else ctx.lineTo(x, yy);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        drawScatteredSprinkles();
+        drawCreamDish();
+        drawToolRack();
+        drawStudioCard();
+      }
+
+      function drawScatteredSprinkles() {
+        const colors = ["#ffd2e3", "#e5f4b8", "#dcecff", "#fff0a8", "#eadfff"];
+        ctx.save();
+        ctx.translate(W * 0.08, H * 0.12);
+        for (let i = 0; i < 24; i++) {
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.save();
+          ctx.translate((i * 23) % 118, (i * 37) % 70);
+          ctx.rotate(i * 0.7);
+          roundRect(ctx, -5, -1.5, 10, 3, 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawCreamDish() {
+        ctx.save();
+        ctx.translate(W * 0.86, H * 0.72);
+        ctx.shadowColor = "rgba(155, 119, 114, 0.18)";
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 8;
+        const dish = ctx.createRadialGradient(-10, -8, 4, 0, 0, 58);
+        dish.addColorStop(0, "#ffffff");
+        dish.addColorStop(1, "#f1e4de");
+        ctx.fillStyle = dish;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 62, 24, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = "#ffdce8";
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        ctx.ellipse(-8, -3, 32, 10, -0.14, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawToolRack() {
+        const x = W * 0.5;
+        const y = H * 0.12;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.strokeStyle = "rgba(129, 103, 111, 0.28)";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-180, 0);
+        ctx.lineTo(180, 0);
+        ctx.stroke();
+        const tools = ["roller", "toothbrush", "brush", "cream", "knife", "cutter"];
+        tools.forEach((tool, i) => {
+          const tx = -150 + i * 60;
+          const active = tool === gameState.toolInUse;
+          ctx.save();
+          ctx.translate(tx, 20 + (active ? Math.sin(performance.now() * 0.006) * 3 : 0));
+          ctx.strokeStyle = active ? "rgba(224, 126, 166, 0.72)" : "rgba(129, 103, 111, 0.42)";
+          ctx.fillStyle = active ? "rgba(255, 226, 238, 0.82)" : "rgba(255, 255, 255, 0.54)";
+          drawTinyTool(tool, 1.0);
+          ctx.restore();
+        });
+        ctx.restore();
+      }
+
+      function drawStudioCard() {
+        ctx.save();
+        ctx.translate(W * 0.16, H * 0.74);
+        ctx.rotate(-0.06);
+        ctx.fillStyle = "rgba(255,255,255,0.5)";
+        ctx.shadowColor = "rgba(189, 151, 170, 0.18)";
+        ctx.shadowBlur = 16;
+        roundRect(ctx, -76, -40, 152, 80, 18);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(112, 91, 102, 0.62)";
+        ctx.font = "800 13px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Clay Cake Studio", 0, -12);
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.fillText("揉捏 · 烤色 · 切面 · 上光", 0, 12);
+        ctx.restore();
+      }
+
+      function drawTurntable() {
+        const x = W * 0.5;
+        const y = H * 0.58;
+        const w = clamp(W * 0.42, 260, 440);
+        const h = clamp(H * 0.09, 42, 66);
+        ctx.save();
+        ctx.translate(x, y);
+        const shadow = ctx.createRadialGradient(0, h * 0.24, 20, 0, h * 0.24, w * 0.52);
+        shadow.addColorStop(0, "rgba(137, 105, 113, 0.16)");
+        shadow.addColorStop(1, "rgba(137, 105, 113, 0)");
+        ctx.fillStyle = shadow;
+        ctx.beginPath();
+        ctx.ellipse(0, h * 0.3, w * 0.56, h * 0.7, 0, 0, TAU);
+        ctx.fill();
+
+        const top = ctx.createLinearGradient(0, -h, 0, h);
+        top.addColorStop(0, "#ffffff");
+        top.addColorStop(0.56, "#f7f1f5");
+        top.addColorStop(1, "#e7f2ff");
+        ctx.fillStyle = top;
+        ctx.shadowColor = "rgba(177, 154, 185, 0.22)";
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 8;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, TAU);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(255,255,255,0.86)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.globalAlpha = 0.42;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(performance.now() * 0.0008) * w * 0.16, -h * 0.12, w * 0.16, h * 0.12, 0, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawGameObjects() {
+        if (gameState.stage === "color") {
+          drawClay();
+          drawCakeLayerParts();
+        } else if (gameState.stage === "cake") {
+          drawCakeLayerParts();
+        } else if (gameState.stage === "strawberry") {
+          drawClay();
+          drawStrawberryParts();
+        } else if (gameState.stage === "assemble") {
+          drawAssemblyScene();
+        } else if (gameState.stage === "cut") {
+          drawCutScene();
+        } else if (gameState.stage === "decorate" || gameState.stage === "show") {
+          drawDecoratedCake();
+        }
+        drawLooseDecorations();
+      }
+
+      function drawClay() {
+        ctx.save();
+        ctx.translate(clay.x, clay.y);
+        ctx.rotate(clay.angle);
+        ctx.scale(clay.scaleX, clay.scaleY);
+        const r = clay.r;
+        ctx.shadowColor = "rgba(151, 107, 126, 0.22)";
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 10;
+        const grad = ctx.createRadialGradient(-r * 0.24, -r * 0.28, r * 0.12, 0, 0, r * 1.1);
+        const c = gameState.clayColor;
+        grad.addColorStop(0, "rgba(255,255,255,0.9)");
+        grad.addColorStop(0.45, `rgb(${c.r}, ${c.g}, ${c.b})`);
+        grad.addColorStop(1, "rgb(214, 171, 132)");
+        ctx.fillStyle = grad;
+        clayBlobPath(r);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(255,255,255,0.66)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        if (gameState.stage === "color" && gameState.mixProgress < 94) drawClayStripes(r);
+        if (gameState.stage === "strawberry") drawStrawberrySeedsOnClay(r);
+        drawClayGrain(r);
+        drawSoftHighlight(-r * 0.25, -r * 0.31, r * 0.24, r * 0.11);
+        ctx.restore();
+
+        drawProgressRing(clay.x, clay.y, clay.r + 18, gameState.stage === "color" ? gameState.mixProgress / 100 : clay.strawberrySeeds / 10);
+      }
+
+      function clayBlobPath(r) {
+        ctx.beginPath();
+        clay.points.forEach((p, i) => {
+          const wave = p.current;
+          const x = Math.cos(p.angle) * r * wave;
+          const y = Math.sin(p.angle) * r * wave;
+          if (i === 0) ctx.moveTo(x, y);
+          else {
+            const prev = clay.points[(i - 1 + clay.points.length) % clay.points.length];
+            const mid = (prev.angle + p.angle) / 2;
+            const cr = r * (prev.current + p.current) * 0.55;
+            ctx.quadraticCurveTo(Math.cos(mid) * cr, Math.sin(mid) * cr, x, y);
+          }
+        });
+        ctx.closePath();
+      }
+
+      function drawClayStripes(r) {
+        const alpha = 1 - gameState.mixProgress / 100;
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.9;
+        const colors = ["#fffdf7", "#fff0a8", "#c9906c"];
+        colors.forEach((color, i) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = r * 0.22;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * (0.38 + i * 0.18), -0.3 + i, Math.PI * 1.2 + i * 0.3);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawClayGrain(r) {
+        ctx.save();
+        ctx.globalAlpha = 0.16;
+        for (let i = 0; i < 32; i++) {
+          const a = i * 2.399;
+          const rr = r * (0.18 + ((i * 37) % 55) / 100);
+          ctx.fillStyle = i % 3 ? "rgba(120,96,86,0.26)" : "rgba(255,255,255,0.46)";
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, 0.8 + (i % 4) * 0.22, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawStrawberrySeedsOnClay(r) {
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 237, 166, 0.9)";
+        for (let i = 0; i < clay.strawberrySeeds; i++) {
+          const x = -r * 0.42 + (i % 5) * r * 0.2;
+          const y = -r * 0.28 + Math.floor(i / 5) * r * 0.19;
+          ctx.beginPath();
+          ctx.ellipse(x, y, 2, 3.2, 0.45, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawProgressRing(x, y, r, progress) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.7)";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TAU);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(234, 143, 181, 0.72)";
+        ctx.beginPath();
+        ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(progress, 0, 1));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCakeLayerParts() {
+        gameState.cakeLayers.forEach(layer => drawCakeDisc(layer, layer === gameState.selectedObject));
+      }
+
+      function drawCakeDisc(layer, selected) {
+        ctx.save();
+        ctx.translate(layer.x, layer.y);
+        ctx.shadowColor = "rgba(155, 112, 82, 0.18)";
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 6;
+        const grad = ctx.createLinearGradient(0, -layer.thickness * 3, 0, layer.thickness * 3);
+        grad.addColorStop(0, "#fff0bd");
+        grad.addColorStop(0.55, "#f2d18e");
+        grad.addColorStop(1, "#c9905b");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, layer.radius, layer.radius * 0.36, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillRect(-layer.radius, 0, layer.radius * 2, layer.thickness * 2.4);
+        ctx.beginPath();
+        ctx.ellipse(0, layer.thickness * 2.4, layer.radius, layer.radius * 0.36, 0, 0, TAU);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        drawSpongePores(layer);
+        drawToastTint(layer);
+        drawSoftHighlight(-layer.radius * 0.22, -layer.radius * 0.08, layer.radius * 0.22, layer.radius * 0.06);
+        if (selected) drawSelection(0, layer.thickness, layer.radius + 14);
+        ctx.restore();
+      }
+
+      function drawSpongePores(layer) {
+        const pores = layer.pores || [];
+        pores.forEach(pore => {
+          ctx.fillStyle = `rgba(128, 89, 58, ${pore.alpha})`;
+          ctx.beginPath();
+          ctx.arc(pore.x * layer.radius, pore.y * layer.radius * 0.45 + layer.thickness, pore.r, 0, TAU);
+          ctx.fill();
+        });
+      }
+
+      function drawToastTint(layer) {
+        const amount = layer.toastDone ? 0.32 : layer.toast;
+        if (!amount) return;
+        ctx.save();
+        ctx.globalAlpha = amount;
+        ctx.strokeStyle = "#b8753f";
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.ellipse(0, layer.thickness * 1.1, layer.radius - 4, layer.radius * 0.37, 0, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawStrawberryParts() {
+        gameState.strawberries.forEach(strawberry => drawStrawberry(strawberry));
+      }
+
+      function drawAssemblyScene() {
+        prepareAssemblyParts();
+        gameState.cakeLayers.forEach(layer => {
+          if (!layer.placed) drawCakeDisc(layer, false);
+        });
+        gameState.strawberries.forEach(strawberry => {
+          if (!strawberry.placed) drawStrawberry(strawberry);
+        });
+        gameState.assembledCake.creamFilling.forEach(rope => {
+          if (!rope.placed) drawCreamRope(rope);
+        });
+        drawAssembledCake(false);
+      }
+
+      function drawAssembledCake(asSliceBase) {
+        const cake = gameState.assembledCake;
+        if (!cake.layers.length && !gameState.cakeLayers.some(layer => layer.placed)) return;
+        const x = cake.x;
+        const y = cake.y;
+        const placedLayers = gameState.cakeLayers.filter(layer => layer.placed).sort((a, b) => a.stack - b.stack);
+        ctx.save();
+        ctx.translate(x, y);
+        if (placedLayers[0]) drawCakeDiscAt(placedLayers[0], 0, 28);
+        drawCreamLayer(0, 4);
+        gameState.strawberries.filter(s => s.placed).forEach((s, i) => {
+          ctx.save();
+          ctx.translate(-36 + i * 44, -8 + Math.sin(i) * 4);
+          ctx.scale(0.72, 0.72);
+          drawDecoration("strawberry", 0, 0, 1, 0);
+          ctx.restore();
+        });
+        if (placedLayers[1]) drawCakeDiscAt(placedLayers[1], 0, -30);
+        if (asSliceBase && gameState.slicedCake) drawMissingSliceWedge(gameState.slicedCake);
+        if (cake.dry) {
+          ctx.save();
+          ctx.globalAlpha = 0.22;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 118, 68, 0, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawMissingSliceWedge(slice) {
+        const verts = slice.vertices || defaultSliceVertices();
+        ctx.save();
+        ctx.translate(0, -18);
+        ctx.fillStyle = "rgba(255, 248, 232, 0.96)";
+        ctx.beginPath();
+        verts.forEach((v, i) => i ? ctx.lineTo(v.x, v.y * 0.62) : ctx.moveTo(v.x, v.y * 0.62));
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(184, 126, 84, 0.38)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "rgba(126, 84, 54, 0.18)";
+        for (let i = 0; i < 18; i++) {
+          const v = verts[1 + (i % 2)];
+          const t = (i + 1) / 20;
+          const x = lerp(0, v.x, t) + Math.sin(i) * 3;
+          const y = lerp(0, v.y * 0.62, t) + Math.cos(i * 2) * 2;
+          ctx.beginPath();
+          ctx.arc(x, y, 1 + (i % 3) * 0.4, 0, TAU);
+          ctx.fill();
+        }
+        drawCutCreamRibbon(0, 4, 96, 0.03);
+        ctx.restore();
+      }
+
+      function drawCakeDiscAt(layer, x, y) {
+        const copy = { ...layer, x, y, radius: 112, thickness: 8 };
+        drawCakeDiscLocal(copy);
+      }
+
+      function drawCakeDiscLocal(layer) {
+        ctx.save();
+        ctx.translate(layer.x, layer.y);
+        ctx.fillStyle = "#f2d18e";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, layer.radius, layer.radius * 0.32, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillRect(-layer.radius, 0, layer.radius * 2, 24);
+        ctx.beginPath();
+        ctx.ellipse(0, 24, layer.radius, layer.radius * 0.32, 0, 0, TAU);
+        ctx.fill();
+        drawToastTint({ ...layer, radius: layer.radius, thickness: 8 });
+        drawSpongePores({ ...layer, radius: layer.radius, thickness: 8, pores: layer.pores || [] });
+        ctx.restore();
+      }
+
+      function drawCreamLayer(x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+        for (let i = 0; i < 7; i++) {
+          ctx.strokeStyle = i % 2 ? "rgba(255,253,244,0.95)" : "rgba(244,232,211,0.92)";
+          ctx.lineWidth = 8;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          for (let j = 0; j <= 22; j++) {
+            const t = j / 22;
+            const px = -82 + t * 164;
+            const py = Math.sin(t * TAU * 2 + i) * 4 + i * 2;
+            if (j === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawCreamRope(rope) {
+        ctx.save();
+        ctx.translate(rope.x, rope.y);
+        ctx.strokeStyle = "rgba(255,253,244,0.95)";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let i = 0; i <= 20; i++) {
+          const t = i / 20;
+          const x = -54 + t * 108;
+          const y = Math.sin(t * TAU * 2 + rope.seed) * 6;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCutScene() {
+        if (!gameState.slicedCake) {
+          drawAssembledCake(true);
+          drawCutLines();
+        } else {
+          drawAssembledCake(true);
+          drawSliceArrow(gameState.slicedCake);
+          drawSlicedCake(false);
+          if (!gameState.slicedCake.cutStrawberry) {
+            gameState.strawberries.filter(s => !s.placed && !s.usedForCut).forEach(drawStrawberry);
+          }
+        }
+      }
+
+      function drawSliceArrow(slice) {
+        const start = { x: slice.sourceX + 38, y: slice.sourceY - 24 };
+        const end = { x: slice.x - 58, y: slice.y - 42 };
+        ctx.save();
+        ctx.strokeStyle = "rgba(224, 126, 166, 0.58)";
+        ctx.fillStyle = "rgba(224, 126, 166, 0.58)";
+        ctx.setLineDash([8, 8]);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(start.x, start.y);
+        ctx.quadraticCurveTo((start.x + end.x) / 2, start.y - 48, end.x, end.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(end.x, end.y);
+        ctx.lineTo(end.x - 16, end.y + 4);
+        ctx.lineTo(end.x - 5, end.y + 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCutLines() {
+        if (gameState.toolInUse !== "knife") return;
+        ctx.save();
+        ctx.strokeStyle = "rgba(145, 108, 126, 0.5)";
+        ctx.setLineDash([8, 8]);
+        ctx.lineWidth = 3;
+        [...gameState.cutLines, pointer.path].filter(path => path.length).forEach(path => {
+          ctx.beginPath();
+          path.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawDecoratedCake() {
+        drawSlicedCake(false);
+      }
+
+      function drawSlicedCake(withDecorations) {
+        const s = gameState.slicedCake || makePreviewSlice();
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.rotation);
+        ctx.shadowColor = "rgba(155, 108, 92, 0.2)";
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 8;
+        ctx.fillStyle = "#d6a06a";
+        ctx.beginPath();
+        ctx.moveTo(-116, 48);
+        ctx.lineTo(112, 12);
+        ctx.lineTo(-36, -64);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#f4d28f";
+        ctx.beginPath();
+        ctx.moveTo(-102, 34);
+        ctx.lineTo(82, 6);
+        ctx.lineTo(-34, -48);
+        ctx.lineTo(-74, -16);
+        ctx.closePath();
+        ctx.fill();
+        drawCutCreamRibbon(-38, -18, 142, -0.15);
+        drawCutCreamRibbon(-44, 20, 154, -0.11);
+        drawCutFacePores(s);
+        if (s.tint) drawSliceTint(s.tint);
+        if (s.cutStrawberry) drawCutStrawberry(s.cutStrawberry.x, s.cutStrawberry.y, s.cutStrawberry.scale || 1);
+        s.topCream.forEach(p => drawCreamDot(p.x, p.y, p.size, p.color, p.nozzle, p.angle));
+        if (s.gloss > 0) drawGlossOnSlice(s.gloss);
+        if (s.sugar > 0) drawSugarDust(s.sugar);
+        ctx.restore();
+        if (withDecorations) drawLooseDecorations();
+      }
+
+      function drawCutCreamRibbon(x, y, w, tilt) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(tilt);
+        ctx.fillStyle = "rgba(255,253,244,0.95)";
+        ctx.beginPath();
+        ctx.moveTo(-w / 2, -7);
+        for (let i = 0; i <= 18; i++) {
+          const t = i / 18;
+          ctx.lineTo(-w / 2 + t * w, -7 + Math.sin(t * TAU * 2) * 4);
+        }
+        for (let i = 18; i >= 0; i--) {
+          const t = i / 18;
+          ctx.lineTo(-w / 2 + t * w, 7 + Math.sin(t * TAU * 2 + 0.8) * 4);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(207, 184, 166, 0.28)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCutFacePores(s) {
+        s.cutPores.forEach(p => {
+          ctx.fillStyle = `rgba(123, 82, 57, ${p.alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, TAU);
+          ctx.fill();
+        });
+      }
+
+      function drawSliceTint(amount) {
+        ctx.save();
+        ctx.globalAlpha = clamp(amount, 0, 1) * 0.38;
+        const tint = ctx.createLinearGradient(-110, -46, 90, 44);
+        tint.addColorStop(0, "#c4844f");
+        tint.addColorStop(0.5, "#e7b46f");
+        tint.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = tint;
+        ctx.beginPath();
+        ctx.moveTo(-102, 34);
+        ctx.lineTo(82, 6);
+        ctx.lineTo(-34, -48);
+        ctx.lineTo(-74, -16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCutStrawberry(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#ff9db5";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 19, 24, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = "#fff3f0";
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 10, 16, 0, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.75)";
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 9; i++) {
+          const a = -Math.PI / 2 + i * TAU / 9;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 18);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#ffe79d";
+        for (let i = 0; i < 8; i++) {
+          ctx.beginPath();
+          ctx.arc(-9 + (i % 3) * 9, -8 + Math.floor(i / 3) * 8, 1.2, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawSugarDust(amount) {
+        ctx.save();
+        ctx.fillStyle = "rgba(255,255,255,0.82)";
+        const count = Math.floor(18 + amount * 45);
+        for (let i = 0; i < count; i++) {
+          const x = -95 + ((i * 37) % 190);
+          const y = -64 + ((i * 19) % 112);
+          ctx.beginPath();
+          ctx.arc(x, y, 0.8 + (i % 3) * 0.3, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawGlossOnSlice(amount) {
+        ctx.save();
+        ctx.globalAlpha = clamp(amount, 0, 1) * 0.55;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(16, -8, 12, 24, -0.24, 0, TAU);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(58, -38, 22, 8, -0.2, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawLooseDecorations() {
+        gameState.decorations.forEach(deco => {
+          drawDecoration(deco.type, deco.x, deco.y, deco.scale, deco.rotation);
+          if (gameState.selectedObject === deco) drawSelection(deco.x, deco.y, 28 * deco.scale);
+        });
+      }
+
+      function drawStrawberry(strawberry) {
+        ctx.save();
+        ctx.translate(strawberry.x, strawberry.y);
+        ctx.rotate(strawberry.rotation || 0);
+        ctx.scale(strawberry.scale || 1, strawberry.scale || 1);
+        drawDecoration("strawberry", 0, 0, 1, 0);
+        if (strawberry.leavesAttached) drawBerryLeaves(0, -24, 1);
+        if (gameState.selectedObject === strawberry) drawSelection(0, 0, 28);
+        ctx.restore();
+      }
+
+      function drawDecoration(type, x, y, scale, rotation) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation || 0);
+        ctx.scale(scale || 1, scale || 1);
+        ctx.shadowColor = "rgba(134, 102, 116, 0.18)";
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 4;
+        if (type === "strawberry") {
+          const grad = ctx.createRadialGradient(-6, -10, 3, 0, 0, 25);
+          grad.addColorStop(0, "#ffd1dc");
+          grad.addColorStop(0.55, "#ec8da2");
+          grad.addColorStop(1, "#c46f86");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, -22);
+          ctx.bezierCurveTo(22, -17, 22, 14, 0, 25);
+          ctx.bezierCurveTo(-22, 14, -22, -17, 0, -22);
+          ctx.fill();
+          ctx.fillStyle = "#fff0a8";
+          for (let i = 0; i < 10; i++) {
+            ctx.beginPath();
+            ctx.ellipse(-9 + (i % 4) * 6, -10 + Math.floor(i / 4) * 10, 1.4, 2.2, 0.4, 0, TAU);
+            ctx.fill();
+          }
+          drawBerryLeaves(0, -22, 0.8);
+        } else if (type === "strawberrySlice") {
+          ctx.fillStyle = "#ffb4c7";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 16, 22, 0, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = "#fff4ef";
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 9, 15, 0, 0, TAU);
+          ctx.fill();
+        } else if (type === "blueberry") {
+          const grad = ctx.createRadialGradient(-6, -8, 2, 0, 0, 19);
+          grad.addColorStop(0, "#eef6ff");
+          grad.addColorStop(0.55, "#93b1e9");
+          grad.addColorStop(1, "#748bc9");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, 17, 0, TAU);
+          ctx.fill();
+        } else if (type === "kiwi" || type === "orange") {
+          ctx.fillStyle = type === "kiwi" ? "#cde89b" : "#ffd08a";
+          ctx.beginPath();
+          ctx.arc(0, 0, 18, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.72)";
+          ctx.beginPath();
+          ctx.arc(0, 0, 10, 0, TAU);
+          ctx.fill();
+          ctx.strokeStyle = type === "kiwi" ? "#89b76f" : "#ffad58";
+          ctx.lineWidth = 1.4;
+          for (let i = 0; i < 8; i++) {
+            const a = i * TAU / 8;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(a) * 16, Math.sin(a) * 16);
+            ctx.stroke();
+          }
+        } else if (type === "macaron") {
+          ctx.fillStyle = "#ffd5e4";
+          ctx.beginPath();
+          ctx.ellipse(0, -5, 22, 11, 0, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = "#fff9e8";
+          ctx.fillRect(-18, -2, 36, 6);
+          ctx.fillStyle = "#dcc9ff";
+          ctx.beginPath();
+          ctx.ellipse(0, 6, 22, 11, 0, 0, TAU);
+          ctx.fill();
+        } else if (type === "chocolate") {
+          ctx.fillStyle = "#b9866b";
+          roundRect(ctx, -8, -28, 16, 56, 5);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.38)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-4, -18);
+          ctx.lineTo(4, -10);
+          ctx.moveTo(-4, 0);
+          ctx.lineTo(4, 8);
+          ctx.moveTo(-4, 18);
+          ctx.lineTo(4, 26);
+          ctx.stroke();
+        } else if (type === "cookie") {
+          ctx.fillStyle = "#efc58f";
+          scallopCircle(0, 0, 19, 11);
+          ctx.fill();
+          ctx.fillStyle = "#b77d51";
+          [[-6, -5], [7, -4], [-1, 7], [8, 8]].forEach(p => {
+            ctx.beginPath();
+            ctx.arc(p[0], p[1], 2.2, 0, TAU);
+            ctx.fill();
+          });
+        } else if (type === "heart") {
+          ctx.fillStyle = "#ffabc4";
+          heartPath(0, 2, 24);
+          ctx.fill();
+        } else if (type === "star") {
+          ctx.fillStyle = "#ffe89d";
+          tinyStar(0, 0, 21, -0.2);
+          ctx.fill();
+        } else if (type === "flag") {
+          ctx.strokeStyle = "#c7b2d4";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-8, 20);
+          ctx.lineTo(-8, -22);
+          ctx.stroke();
+          ctx.fillStyle = "#ffd2e4";
+          ctx.beginPath();
+          ctx.moveTo(-7, -22);
+          ctx.lineTo(20, -14);
+          ctx.lineTo(-7, -6);
+          ctx.closePath();
+          ctx.fill();
+        } else if (type === "candle") {
+          ctx.fillStyle = "#dcecff";
+          roundRect(ctx, -5, -2, 10, 34, 4);
+          ctx.fill();
+          ctx.fillStyle = "#ffd58f";
+          ctx.beginPath();
+          ctx.moveTo(0, -18);
+          ctx.bezierCurveTo(9, -6, 4, 4, 0, 7);
+          ctx.bezierCurveTo(-7, 3, -7, -6, 0, -18);
+          ctx.fill();
+        } else {
+          const colors = ["#ffd2e3", "#e5f4b8", "#dcecff", "#fff0a8", "#eadfff"];
+          colors.forEach((color, i) => {
+            ctx.fillStyle = color;
+            ctx.save();
+            ctx.translate(-14 + (i % 3) * 13, -8 + Math.floor(i / 3) * 13);
+            ctx.rotate(i);
+            roundRect(ctx, -5, -2, 10, 4, 2);
+            ctx.fill();
+            ctx.restore();
+          });
+        }
+        ctx.restore();
+      }
+
+      function drawBerryLeaves(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#bde8c6";
+        for (let i = 0; i < 5; i++) {
+          ctx.rotate(TAU / 5);
+          ctx.beginPath();
+          ctx.moveTo(0, -12);
+          ctx.quadraticCurveTo(8, -5, 0, 0);
+          ctx.quadraticCurveTo(-8, -5, 0, -12);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawCreamDot(x, y, size, color, nozzle, angle) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle || 0);
+        const grad = ctx.createRadialGradient(-size * 0.2, -size * 0.28, 2, 0, 0, size);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.55, color);
+        grad.addColorStop(1, "#ecdccd");
+        ctx.fillStyle = grad;
+        ctx.shadowColor = "rgba(190, 155, 180, 0.18)";
+        ctx.shadowBlur = 8;
+        if (nozzle === "star") {
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? size * 0.62 : size * 0.34;
+            const a = -Math.PI / 2 + i * TAU / 10;
+            const px = Math.cos(a) * r;
+            const py = Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, size * 0.54, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawToolCursor() {
+        if (!pointer.toolVisible || modalLayer.classList.contains("show")) return;
+        ctx.save();
+        ctx.translate(pointer.x, pointer.y);
+        ctx.rotate(pointer.toolAngle);
+        ctx.strokeStyle = "rgba(111, 91, 103, 0.58)";
+        ctx.fillStyle = "rgba(255, 240, 247, 0.78)";
+        ctx.lineWidth = 2.4;
+        drawTinyTool(gameState.toolInUse, 1.25);
+        ctx.restore();
+      }
+
+      function drawTinyTool(type, scale = 1) {
+        ctx.save();
+        ctx.scale(scale, scale);
+        ctx.lineCap = "round";
+        if (type === "roller") {
+          roundRect(ctx, -22, -6, 44, 12, 6);
+          ctx.fill();
+          ctx.stroke();
+        } else if (type === "toothbrush") {
+          ctx.beginPath();
+          ctx.moveTo(-20, 10);
+          ctx.lineTo(16, -8);
+          ctx.stroke();
+          for (let i = 0; i < 6; i++) {
+            ctx.beginPath();
+            ctx.moveTo(10 + i * 2, -8 - i * 0.2);
+            ctx.lineTo(13 + i * 2, -15);
+            ctx.stroke();
+          }
+        } else if (type === "brush" || type === "gloss") {
+          ctx.beginPath();
+          ctx.moveTo(-18, 12);
+          ctx.lineTo(4, -8);
+          ctx.stroke();
+          ctx.fillStyle = type === "gloss" ? "rgba(255,255,255,0.82)" : "#f0be88";
+          ctx.beginPath();
+          ctx.ellipse(12, -13, 9, 5, -0.55, 0, TAU);
+          ctx.fill();
+        } else if (type === "cream") {
+          ctx.beginPath();
+          ctx.moveTo(-14, 16);
+          ctx.lineTo(0, -20);
+          ctx.lineTo(16, 16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#ffd2e4";
+          ctx.beginPath();
+          ctx.moveTo(0, -20);
+          ctx.lineTo(10, -30);
+          ctx.lineTo(5, -13);
+          ctx.closePath();
+          ctx.fill();
+        } else if (type === "knife") {
+          ctx.fillStyle = "rgba(225,230,232,0.9)";
+          ctx.beginPath();
+          ctx.moveTo(-18, 15);
+          ctx.lineTo(24, -20);
+          ctx.lineTo(12, 7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (type === "needle") {
+          ctx.beginPath();
+          ctx.moveTo(-18, 16);
+          ctx.lineTo(20, -18);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(-18, 16, 4, 0, TAU);
+          ctx.stroke();
+        } else if (type === "sifter") {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 22, 12, 0, 0, TAU);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(20, 0);
+          ctx.lineTo(34, 0);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, 13, 0, TAU);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function onPointerDown(event) {
+        event.preventDefault();
+        if (modalLayer.classList.contains("show")) return;
+        ensureAudio();
+        const p = getPoint(event);
+        pointer.x = p.x;
+        pointer.y = p.y;
+        pointer.down = true;
+        pointer.id = event.pointerId;
+        pointer.path = [p];
+        pointer.toolVisible = true;
+        canvas.setPointerCapture(event.pointerId);
+
+        const hit = hitTestObjects(p);
+        if (hit) {
+          pointer.drag = { object: hit, dx: p.x - hit.x, dy: p.y - hit.y };
+          gameState.selectedObject = hit;
+          return;
+        }
+
+        if (gameState.stage === "decorate" && gameState.activeDecoration && gameState.toolInUse === "hand") {
+          const deco = { id: uid(), type: gameState.activeDecoration, x: p.x, y: p.y, scale: 1, rotation: -0.2 + Math.random() * 0.4 };
+          gameState.decorations.push(deco);
+          gameState.selectedObject = deco;
+          softSound("ding");
+          return;
+        }
+
+        pointer.action = gameState.toolInUse;
+        if (gameState.stage === "color" && insideClay(p) && !clay.fixed) {
+          clay.active = true;
+          clay.last = p;
+          softSound("squish");
+        }
+        if (gameState.stage === "strawberry" && insideClay(p) && !clay.fixed) {
+          clay.active = true;
+          clay.last = p;
+          softSound("squish");
+        }
+        if (gameState.stage === "cut" && gameState.toolInUse === "knife") {
+          softSound("cut");
+        }
+        if (gameState.stage === "decorate" && gameState.toolInUse === "cream") {
+          pipeCreamPoint(p, true);
+        }
+      }
+
+      function onPointerMove(event) {
+        if (modalLayer.classList.contains("show")) return;
+        const p = getPoint(event);
+        const last = { x: pointer.x, y: pointer.y };
+        pointer.x = p.x;
+        pointer.y = p.y;
+        pointer.toolVisible = true;
+        pointer.toolAngle = Math.atan2(p.y - last.y, p.x - last.x || 1);
+        if (!pointer.down) return;
+
+        if (pointer.drag) {
+          const obj = pointer.drag.object;
+          obj.x = p.x - pointer.drag.dx;
+          obj.y = p.y - pointer.drag.dy;
+          maybeSnapObject(obj);
+          return;
+        }
+
+        pointer.path.push(p);
+        if (clay.active && clay.last) {
+          manipulateClay(p, p.x - clay.last.x, p.y - clay.last.y);
+          clay.last = p;
+        }
+        if (gameState.stage === "cake" && gameState.toolInUse === "toothbrush") pokeCakeLayer(p);
+        if (gameState.stage === "cake" && gameState.toolInUse === "brush") brushCakeLayer(p);
+        if (gameState.stage === "strawberry" && gameState.toolInUse === "needle") pokeStrawberrySeed(p);
+        if (gameState.stage === "cut" && gameState.toolInUse === "toothbrush") pokeCutFace(p);
+        if (gameState.stage === "cut" && gameState.toolInUse === "brush") tintCutFace(p);
+        if (gameState.stage === "decorate" && gameState.toolInUse === "cream") pipeCreamPoint(p, false);
+        if (gameState.stage === "decorate" && gameState.toolInUse === "sifter") sprinkleSugar(p);
+        if (gameState.stage === "decorate" && gameState.toolInUse === "gloss") applyGloss(p);
+      }
+
+      function onPointerUp(event) {
+        if (modalLayer.classList.contains("show")) return;
+        const p = getPoint(event);
+        pointer.down = false;
+        pointer.id = null;
+        clay.active = false;
+        applyClayMemory();
+        if (pointer.drag) {
+          maybeSnapObject(pointer.drag.object, true);
+          pointer.drag = null;
+          renderPanel();
+        }
+        if (gameState.stage === "cut" && gameState.toolInUse === "knife" && pointer.path.length > 3 && !gameState.slicedCake) {
+          gameState.cutLines.push(pointer.path.slice());
+          if (gameState.cutLines.length >= 2) cutTriangleSlice();
+        }
+        if (gameState.stage === "decorate" && gameState.toolInUse === "cream") softSound("cream");
+        pointer.path = [];
+        renderPanel();
+      }
+
+      function onWheel(event) {
+        if (gameState.stage === "decorate" && gameState.selectedObject && gameState.decorations.includes(gameState.selectedObject)) {
+          event.preventDefault();
+          const deco = gameState.selectedObject;
+          if (event.shiftKey || event.altKey) {
+            deco.rotation += event.deltaY > 0 ? 0.12 : -0.12;
+            toast("装饰物已旋转");
+          } else {
+            deco.scale = clamp(deco.scale + (event.deltaY > 0 ? -0.08 : 0.08), 0.45, 2.3);
+            toast("装饰物已缩放");
+          }
+          renderPanel();
+          return;
+        }
+        if (gameState.stage !== "color") return;
+        if (clay.fixed) return;
+        event.preventDefault();
+        setTool("roller");
+        gameState.thickness = clamp(gameState.thickness + (event.deltaY > 0 ? -0.45 : 0.45), 3.5, 12);
+        clay.scaleX = lerp(clay.scaleX, 1.65, 0.25);
+        clay.scaleY = lerp(clay.scaleY, 0.34, 0.25);
+        clay.restScaleX = clay.scaleX;
+        clay.restScaleY = clay.scaleY;
+        gameState.moisture = clamp(gameState.moisture - 0.6, 0, 100);
+        pointer.toolVisible = true;
+        pointer.x = event.offsetX;
+        pointer.y = event.offsetY;
+        softSound("roll");
+        renderPanel();
+      }
+
+      function getPoint(event) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      }
+
+      function insideClay(p) {
+        return Math.hypot(p.x - clay.x, p.y - clay.y) < clay.r * 1.35;
+      }
+
+      function manipulateClay(p, dx, dy) {
+        if (clay.fixed) return;
+        const d = Math.hypot(dx, dy);
+        if (d < 0.4) return;
+        const angle = Math.atan2(p.y - clay.y, p.x - clay.x);
+        const dragAngle = Math.atan2(dy, dx);
+        const wet = gameState.moisture / 100;
+        const pressure = clamp(d / 38, 0, 1.8);
+        clay.scaleX = clamp(1 + pressure * 0.45, 0.7, 1.9);
+        clay.scaleY = clamp(1 - pressure * 0.2, 0.36, 1.2);
+        clay.angle = dragAngle;
+        clay.points.forEach(point => {
+          const inf = 1 - Math.min(1, Math.abs(Math.atan2(Math.sin(point.angle - angle), Math.cos(point.angle - angle))) / 0.8);
+          point.current = clamp(point.current + inf * pressure * 0.12, 0.72, 1.36);
+        });
+        if (gameState.stage === "color") {
+          gameState.mixProgress = clamp(gameState.mixProgress + d * 0.12, 0, 100);
+          const t = gameState.mixProgress / 100;
+          gameState.clayColor = {
+            r: Math.round(lerp(255, 244, t)),
+            g: Math.round(lerp(250, 217, t)),
+            b: Math.round(lerp(238, 154, t))
+          };
+          if (gameState.mixProgress >= 100) toast("颜色调好了！");
+        }
+        if (gameState.stage === "strawberry") {
+          clay.shape = "strawberry";
+          clay.scaleX = clamp(clay.scaleX * 0.86, 0.62, 1.1);
+          clay.scaleY = clamp(clay.scaleY * 1.18, 1.1, 1.65);
+        }
+        gameState.moisture = clamp(gameState.moisture - d * (0.018 + wet * 0.02), 0, 100);
+        softSound("squish");
+      }
+
+      function applyClayMemory() {
+        if (clay.fixed) return;
+        const memory = gameState.moisture > 60 ? 0.24 : gameState.moisture > 30 ? 0.52 : 0.88;
+        clay.restScaleX = lerp(1, clay.scaleX, memory);
+        clay.restScaleY = lerp(1, clay.scaleY, memory);
+        clay.points.forEach(point => {
+          point.rest = clamp(lerp(1, point.current, memory), 0.78, 1.28);
+        });
+      }
+
+      function sprayWater() {
+        const used = gameState.sprayUsed[gameState.stage] || 0;
+        if (used >= 2) {
+          toast("这一阶段已经喷过两次水啦");
+          return;
+        }
+        gameState.sprayUsed[gameState.stage] = used + 1;
+        gameState.moisture = clamp(gameState.moisture + 10, 0, 100);
+        toast("喷了一点水，粘土又柔软了");
+        softSound("ding");
+        renderPanel();
+      }
+
+      function freezeClayIfReady() {
+        if (gameState.stage === "color" && (gameState.mixProgress < 70 || gameState.thickness < 5 || gameState.thickness > 7)) {
+          toast("先揉匀并擀到 5-7mm，再定型");
+          return;
+        }
+        freezeClayShape();
+        toast("粘土定型了，现在只能拖拽移动");
+        softSound("ding");
+      }
+
+      function cutCakeDisc() {
+        if (gameState.mixProgress < 70) {
+          toast("先把颜色揉均匀一点");
+          return;
+        }
+        if (gameState.thickness < 5) {
+          toast("快破啦，稍微厚一点");
+          return;
+        }
+        if (gameState.thickness > 7) {
+          toast("可以再擀薄一点");
+          return;
+        }
+        if (gameState.cakeLayers.length >= 2) {
+          toast("两片蛋糕胚已经做好了");
+          return;
+        }
+        const layer = {
+          id: uid(),
+          x: W * (0.28 + gameState.cakeLayers.length * 0.16),
+          y: H * 0.34,
+          radius: 72,
+          thickness: gameState.thickness,
+          spongeDone: false,
+          toastDone: false,
+          toast: 0,
+          pores: [],
+          placed: false,
+          fixed: true,
+          stack: gameState.cakeLayers.length
+        };
+        gameState.cakeLayers.push(layer);
+        clay.scaleX = 0.86;
+        clay.scaleY = 1.12;
+        clay.restScaleX = 1;
+        clay.restScaleY = 1;
+        clay.fixed = false;
+        gameState.thickness = 8;
+        gameState.moisture = clamp(gameState.moisture - 5, 0, 100);
+        toast(`第 ${gameState.cakeLayers.length} 片蛋糕胚完成`);
+        softSound("ding");
+        renderPanel();
+      }
+
+      function pokeCakeLayer(p) {
+        const layer = nearestLayer(p);
+        if (!layer) return;
+        for (let i = 0; i < 5; i++) {
+          layer.pores.push({
+            x: clamp((p.x - layer.x) / layer.radius + (Math.random() - 0.5) * 0.08, -0.9, 0.9),
+            y: clamp((p.y - layer.y) / (layer.radius * 0.45) + (Math.random() - 0.5) * 0.08, -0.78, 0.78),
+            r: 1 + Math.random() * 2.2,
+            alpha: 0.12 + Math.random() * 0.24
+          });
+        }
+        layer.spongeDone = layer.pores.length > 55;
+        softSound("poke");
+      }
+
+      function brushCakeLayer(p) {
+        const layer = nearestLayer(p);
+        if (!layer) return;
+        const dist = Math.hypot(p.x - layer.x, (p.y - layer.y) * 2.1);
+        if (dist > layer.radius * 0.56) layer.toast = clamp(layer.toast + 0.014, 0, 1);
+        else layer.toast = clamp(layer.toast + 0.004, 0, 1);
+        layer.toastDone = layer.toast > 0.55;
+        softSound("brush");
+      }
+
+      function nearestLayer(p) {
+        let found = null;
+        for (const layer of gameState.cakeLayers) {
+          if (Math.hypot(p.x - layer.x, (p.y - layer.y) * 1.8) < layer.radius + 18) found = layer;
+        }
+        return found;
+      }
+
+      function autoFinishCakeLayers() {
+        if (gameState.cakeLayers.length < 2) {
+          toast("先切出两片蛋糕胚");
+          return;
+        }
+        gameState.cakeLayers.forEach(layer => {
+          while (layer.pores.length < 72) {
+            layer.pores.push({ x: -0.8 + Math.random() * 1.6, y: -0.6 + Math.random() * 1.2, r: 1 + Math.random() * 2, alpha: 0.12 + Math.random() * 0.22 });
+          }
+          layer.spongeDone = true;
+          layer.toast = Math.max(layer.toast, 0.7);
+          layer.toastDone = true;
+        });
+        toast("两片蛋糕胚都戳孔并刷好烤色");
+        softSound("ding");
+        renderPanel();
+      }
+
+      function resetStrawberryClay(play = true) {
+        gameState.clayColor = { r: 232, g: 130, b: 153 };
+        clay.x = W * 0.5;
+        clay.y = H * 0.42;
+        clay.scaleX = 1;
+        clay.scaleY = 1;
+        clay.restScaleX = 1;
+        clay.restScaleY = 1;
+        clay.shape = "ball";
+        clay.fixed = false;
+        clay.strawberrySeeds = 0;
+        clay.leavesAttached = 0;
+        initClayBlob();
+        if (play) toast("新的红色粘土球准备好了");
+      }
+
+      function formStrawberry() {
+        if (clay.scaleY < 1.15) {
+          toast("先把一端搓尖，形成胖水滴");
+          return;
+        }
+        if (clay.strawberrySeeds < 10) {
+          toast("再用细节针戳至少 10 个种子坑");
+          return;
+        }
+        const strawberry = {
+          id: uid(),
+          x: W * (0.25 + gameState.strawberries.length * 0.13),
+          y: H * 0.34,
+          bodyShape: { scaleX: clay.scaleX, scaleY: clay.scaleY },
+          leavesAttached: false,
+          placed: false,
+          fixed: true,
+          scale: 1,
+          rotation: -0.2 + Math.random() * 0.4
+        };
+        gameState.strawberries.push(strawberry);
+        freezeClayShape();
+        toast(`第 ${gameState.strawberries.length} 颗草莓定型`);
+        softSound("ding");
+        renderPanel();
+      }
+
+      function freezeClayShape() {
+        clay.fixed = true;
+        clay.restScaleX = clay.scaleX;
+        clay.restScaleY = clay.scaleY;
+        clay.points.forEach(point => {
+          point.rest = point.current;
+          point.target = point.current;
+        });
+      }
+
+      function pokeStrawberrySeed(p) {
+        if (!insideClay(p)) return;
+        clay.strawberrySeeds = Math.min(18, clay.strawberrySeeds + 1);
+        softSound("poke");
+      }
+
+      function attachLeaves() {
+        const target = gameState.strawberries[gameState.strawberries.length - 1];
+        if (!target) {
+          toast("先定型一颗草莓");
+          return;
+        }
+        target.leavesAttached = true;
+        clay.leavesAttached = 5;
+        toast("五片小叶子贴好了");
+        softSound("ding");
+        renderPanel();
+      }
+
+      function prepareAssemblyParts() {
+        if (!gameState.assembledCake.creamFilling.length) makeCreamRopes(false);
+      }
+
+      function addHandCream() {
+        gameState.softness = clamp(gameState.softness + 22, 0, 100);
+        gameState.moisture = clamp(gameState.moisture + 6, 0, 100);
+        toast("加了一点护手霜，白粘土更柔软有光泽");
+        softSound("ding");
+        renderPanel();
+      }
+
+      function makeCreamRopes(show = true) {
+        if (!gameState.assembledCake.creamFilling.length) {
+          for (let i = 0; i < 5; i++) {
+            gameState.assembledCake.creamFilling.push({
+              id: uid(),
+              x: W * 0.76,
+              y: H * (0.34 + i * 0.035),
+              placed: false,
+              seed: Math.random() * 10
+            });
+          }
+        }
+        if (show) toast("软白粘土被搓成一把奶油细条");
+        softSound("roll");
+      }
+
+      function maybeSnapObject(obj, final = false) {
+        const cx = W * 0.5;
+        const cy = H * 0.55;
+        if (gameState.stage === "cut" && gameState.slicedCake && "bodyShape" in obj) {
+          const s = gameState.slicedCake;
+          if (Math.hypot(obj.x - s.x, obj.y - s.y) < 132) {
+            if (final) attachManualCutStrawberry(obj);
+            else {
+              obj.x += (s.x + 18 - obj.x) * 0.28;
+              obj.y += (s.y - 8 - obj.y) * 0.28;
+            }
+          }
+          return;
+        }
+        if (gameState.stage === "assemble" && Math.hypot(obj.x - cx, obj.y - cy) < 140) {
+          if ("radius" in obj) {
+            obj.placed = true;
+            obj.stack = gameState.cakeLayers.filter(layer => layer.placed).length;
+            obj.x += (cx - obj.x) * 0.35;
+            obj.y += (cy - 30 - obj.stack * 58 - obj.y) * 0.35;
+          } else if ("bodyShape" in obj) {
+            obj.placed = true;
+            obj.x += (cx - obj.x) * 0.35;
+            obj.y += (cy - 38 - obj.y) * 0.35;
+          } else if ("seed" in obj) {
+            obj.placed = true;
+            obj.x += (cx - obj.x) * 0.35;
+            obj.y += (cy - 18 - obj.y) * 0.35;
+          }
+          if (final) autoAssembleIfReady();
+        }
+      }
+
+      function attachManualCutStrawberry(strawberry) {
+        if (!gameState.slicedCake) return;
+        strawberry.usedForCut = true;
+        gameState.slicedCake.cutStrawberry = { x: 18, y: -7, scale: 1, sourceId: strawberry.id, manual: true };
+        toast("草莓被切成半边，贴到切面上了");
+        softSound("ding");
+      }
+
+      function autoAssembleIfReady() {
+        const layers = gameState.cakeLayers.filter(layer => layer.placed).length;
+        const berries = gameState.strawberries.filter(s => s.placed).length;
+        const cream = gameState.assembledCake.creamFilling.filter(r => r.placed).length;
+        if (layers >= 2 && berries >= 2 && cream >= 1) {
+          gameState.assembledCake.layers = gameState.cakeLayers.filter(layer => layer.placed);
+          gameState.assembledCake.strawberries = gameState.strawberries.filter(s => s.placed);
+          toast("圆蛋糕组装完成");
+        }
+      }
+
+      function autoAssembleCake() {
+        if (gameState.cakeLayers.length < 2 || gameState.strawberries.length < 2) {
+          toast("需要两片蛋糕胚和至少两颗草莓");
+          return;
+        }
+        makeCreamRopes(false);
+        gameState.cakeLayers.slice(0, 2).forEach((layer, i) => {
+          layer.placed = true;
+          layer.stack = i;
+        });
+        gameState.strawberries.slice(0, 2).forEach(s => s.placed = true);
+        gameState.assembledCake.creamFilling.forEach((r, i) => r.placed = i < 3);
+        autoAssembleIfReady();
+        softSound("ding");
+      }
+
+      function dryCake() {
+        gameState.assembledCake.dry = true;
+        toast("圆蛋糕睡了一觉，半干定型了");
+        softSound("ding");
+      }
+
+      function cutTriangleSlice() {
+        if (gameState.slicedCake) {
+          toast("三角块已经切下来了");
+          return;
+        }
+        if (!gameState.assembledCake.dry) dryCake();
+        const sourceX = gameState.assembledCake.x;
+        const sourceY = gameState.assembledCake.y - 24;
+        const angles = getCutAnglesFromLines();
+        const vertices = buildSliceVertices(angles);
+        const hit = detectStrawberryInSlice(vertices);
+        gameState.slicedCake = {
+          id: uid(),
+          type: "sliceObject",
+          sourceX,
+          sourceY,
+          x: sourceX,
+          y: sourceY,
+          targetX: sourceX + clamp(W * 0.16, 80, 132),
+          targetY: sourceY - clamp(H * 0.12, 56, 96),
+          rotation: 0,
+          targetRotation: 0.16,
+          separation: 0,
+          vertices,
+          cutAngles: angles,
+          color: "#f4d28f",
+          cutPores: Array.from({ length: 48 }, (_, i) => ({
+            x: -84 + (i % 8) * 18 + (Math.random() - 0.5) * 5,
+            y: -38 + Math.floor(i / 8) * 15 + (Math.random() - 0.5) * 4,
+            r: 1 + Math.random() * 1.8,
+            alpha: 0.12 + Math.random() * 0.2
+          })),
+          cutStrawberry: hit ? { x: 18, y: -7, scale: 1, sourceId: hit.id, automatic: true } : null,
+          topCream: [],
+          sugar: 0,
+          gloss: 0,
+          tint: 0
+        };
+        if (hit) hit.cutByKnife = true;
+        gameState.assembledCake.cutGap = { vertices, angles, strawberryHit: Boolean(hit) };
+        gameState.cutLines = [];
+        toast("三角块切出来了，正在从圆蛋糕里滑出来");
+        softSound("cut");
+        renderPanel();
+      }
+
+      function getCutAnglesFromLines() {
+        if (!gameState.cutLines || gameState.cutLines.length < 2) return [-0.96, -0.18];
+        const cx = gameState.assembledCake.x;
+        const cy = gameState.assembledCake.y - 24;
+        const angles = gameState.cutLines.slice(0, 2).map(line => {
+          const first = line[0];
+          const last = line[line.length - 1];
+          const edge = Math.hypot(last.x - cx, last.y - cy) > Math.hypot(first.x - cx, first.y - cy) ? last : first;
+          return Math.atan2((edge.y - cy) / 0.62, edge.x - cx);
+        });
+        return normalizeCutAngles(angles[0], angles[1]);
+      }
+
+      function normalizeCutAngles(a, b) {
+        let pair = [a, b].sort((x, y) => x - y);
+        if (pair[1] - pair[0] > Math.PI) pair = [pair[1], pair[0] + TAU];
+        const mid = (pair[0] + pair[1]) / 2;
+        const width = clamp(pair[1] - pair[0], 0.52, 1.28);
+        return [mid - width / 2, mid + width / 2];
+      }
+
+      function buildSliceVertices(angles) {
+        const rx = 112;
+        const ry = 70;
+        return [
+          { x: 0, y: 0 },
+          { x: Math.cos(angles[0]) * rx, y: Math.sin(angles[0]) * ry },
+          { x: Math.cos(angles[1]) * rx, y: Math.sin(angles[1]) * ry }
+        ];
+      }
+
+      function defaultSliceVertices() {
+        return buildSliceVertices([-0.96, -0.18]);
+      }
+
+      function detectStrawberryInSlice(vertices) {
+        const placed = gameState.strawberries.filter(s => s.placed);
+        for (let i = 0; i < placed.length; i++) {
+          const p = { x: -36 + i * 44, y: -8 + Math.sin(i) * 4 };
+          if (pointInPolygon(p, vertices)) return placed[i];
+        }
+        return null;
+      }
+
+      function pointInPolygon(point, polygon) {
+        let inside = false;
+        for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+          const xi = polygon[i].x;
+          const yi = polygon[i].y;
+          const xj = polygon[j].x;
+          const yj = polygon[j].y;
+          const crosses = (yi > point.y) !== (yj > point.y);
+          const xAtY = (xj - xi) * (point.y - yi) / ((yj - yi) || 0.0001) + xi;
+          if (crosses && point.x < xAtY) inside = !inside;
+        }
+        return inside;
+      }
+
+      function finishCutFace() {
+        if (!gameState.slicedCake) cutTriangleSlice();
+        if (!gameState.slicedCake.cutStrawberry) {
+          const spare = gameState.strawberries.find(s => !s.placed && !s.usedForCut);
+          if (spare) spare.usedForCut = true;
+          gameState.slicedCake.cutStrawberry = { x: 18, y: -7, scale: 1, sourceId: spare?.id || null, patched: true };
+        }
+        gameState.slicedCake.cutPores.push(...Array.from({ length: 25 }, () => ({
+          x: -86 + Math.random() * 128,
+          y: -44 + Math.random() * 90,
+          r: 1 + Math.random() * 1.8,
+          alpha: 0.14 + Math.random() * 0.22
+        })));
+        toast("切面补好了气孔、奶油条和草莓截面");
+        softSound("ding");
+      }
+
+      function pokeCutFace(p) {
+        if (!gameState.slicedCake) return;
+        const s = gameState.slicedCake;
+        s.cutPores.push({ x: p.x - s.x, y: p.y - s.y, r: 1 + Math.random() * 1.8, alpha: 0.14 + Math.random() * 0.2 });
+        softSound("poke");
+      }
+
+      function tintCutFace() {
+        if (!gameState.slicedCake) return;
+        gameState.slicedCake.tint = clamp((gameState.slicedCake.tint || 0) + 0.018, 0, 1);
+        softSound("brush");
+      }
+
+      function pipeCreamPoint(p, start) {
+        if (!gameState.slicedCake) cutTriangleSlice();
+        const s = gameState.slicedCake;
+        const local = { x: p.x - s.x, y: p.y - s.y };
+        if (start || !s.topCream.length || Math.hypot(local.x - s.topCream[s.topCream.length - 1].x, local.y - s.topCream[s.topCream.length - 1].y) > 11) {
+          s.topCream.push({ x: local.x, y: local.y, size: 14, color: "#fffdf4", nozzle: "star", angle: pointer.toolAngle });
+        }
+        softSound("cream");
+      }
+
+      function sprinkleSugar() {
+        if (!gameState.slicedCake) return;
+        gameState.slicedCake.sugar = clamp(gameState.slicedCake.sugar + 0.012, 0, 1);
+        softSound("sugar");
+      }
+
+      function applyGloss() {
+        if (!gameState.slicedCake) return;
+        gameState.slicedCake.gloss = clamp(gameState.slicedCake.gloss + 0.018, 0, 1);
+        softSound("brush");
+      }
+
+      function enterShowcaseMode() {
+        gameState.stage = "show";
+        gameState.stageDone.decorate = true;
+        if (!gameState.slicedCake) cutTriangleSlice();
+        seedParticles(true);
+        renderStepBar();
+        renderPanel();
+        toast("作品完成，可以拍照啦");
+        softSound("ding");
+      }
+
+      function exportPNG() {
+        const oldToolVisible = pointer.toolVisible;
+        const oldStage = gameState.stage;
+        pointer.toolVisible = false;
+        if (oldStage === "show") gameState.stage = "decorate";
+        render();
+
+        const out = document.createElement("canvas");
+        out.width = 960;
+        out.height = 960;
+        const o = out.getContext("2d");
+        const bg = o.createLinearGradient(0, 0, 0, 960);
+        bg.addColorStop(0, "#fffaf3");
+        bg.addColorStop(1, "#f7eadc");
+        o.fillStyle = bg;
+        o.fillRect(0, 0, 960, 960);
+        o.save();
+        o.fillStyle = "rgba(255,255,255,0.54)";
+        o.beginPath();
+        o.ellipse(480, 468, 345, 115, 0, 0, TAU);
+        o.fill();
+        o.strokeStyle = "rgba(222, 199, 210, 0.55)";
+        o.lineWidth = 4;
+        o.stroke();
+        o.restore();
+
+        const cx = gameState.slicedCake?.x || W * 0.5;
+        const cy = gameState.slicedCake?.y || H * 0.52;
+        const crop = Math.min(Math.max(Math.min(W, H) * 0.66, 360), Math.min(W, H));
+        const sx = clamp(cx - crop / 2, 0, Math.max(0, W - crop));
+        const sy = clamp(cy - crop * 0.55, 0, Math.max(0, H - crop));
+        o.drawImage(canvas, sx * dpr, sy * dpr, crop * dpr, crop * dpr, 130, 120, 700, 700);
+        o.save();
+        o.globalAlpha = 0.52;
+        o.strokeStyle = "#efbdd0";
+        o.setLineDash([10, 12]);
+        o.lineWidth = 3;
+        o.beginPath();
+        o.ellipse(480, 480, 380, 330, 0, 0, TAU);
+        o.stroke();
+        o.restore();
+        o.fillStyle = "rgba(120, 96, 104, 0.5)";
+        o.font = "700 22px system-ui, sans-serif";
+        o.textAlign = "center";
+        o.fillText("我的粘土蛋糕", 480, 895);
+
+        gameState.stage = oldStage;
+        pointer.toolVisible = oldToolVisible;
+        render();
+
+        const a = document.createElement("a");
+        a.download = "my-clay-cake.png";
+        a.href = out.toDataURL("image/png");
+        a.click();
+        softSound("photo");
+      }
+
+      function resetGame() {
+        if (!confirm("确定要重新开始这块粘土蛋糕吗？")) return;
+        const keepMusic = gameState.musicOn;
+        Object.assign(gameState, {
+          stage: "color",
+          musicOn: keepMusic,
+          clayColor: { r: 245, g: 214, b: 152 },
+          cakeLayers: [],
+          strawberries: [],
+          assembledCake: { x: W * 0.5, y: H * 0.55, layers: [], creamFilling: [], topCream: [], strawberries: [], dry: false },
+          slicedCake: null,
+          cutLines: [],
+          decorations: [],
+          activeDecoration: null,
+          toolInUse: "hand",
+          moisture: 80,
+          thickness: 8,
+          mixProgress: 0,
+          softness: 20,
+          sprayUsed: {},
+          stageDone: {},
+          selectedObject: null,
+          particles: []
+        });
+        clay.x = W * 0.5;
+        clay.y = H * 0.42;
+        clay.scaleX = 1;
+        clay.scaleY = 1;
+        clay.restScaleX = 1;
+        clay.restScaleY = 1;
+        clay.angle = 0;
+        clay.fixed = false;
+        clay.strawberrySeeds = 0;
+        clay.leavesAttached = 0;
+        initClayBlob();
+        seedParticles();
+        renderStepBar();
+        renderToolRail();
+        renderDecoStrip();
+        renderPanel();
+        showTutorial("color");
+      }
+
+      function hitTestObjects(p) {
+        if (clay.fixed && (gameState.stage === "color" || gameState.stage === "strawberry") && insideClay(p)) return clay;
+        if (gameState.stage === "strawberry") {
+          for (let i = gameState.strawberries.length - 1; i >= 0; i--) {
+            const s = gameState.strawberries[i];
+            if (Math.hypot(p.x - s.x, p.y - s.y) < 34 * (s.scale || 1)) return s;
+          }
+        }
+        if (gameState.stage === "cut" && gameState.slicedCake) {
+          for (let i = gameState.strawberries.length - 1; i >= 0; i--) {
+            const s = gameState.strawberries[i];
+            if (!s.placed && !s.usedForCut && Math.hypot(p.x - s.x, p.y - s.y) < 34 * (s.scale || 1)) return s;
+          }
+        }
+        if (gameState.stage === "assemble") {
+          for (let i = gameState.cakeLayers.length - 1; i >= 0; i--) {
+            const l = gameState.cakeLayers[i];
+            if (!l.placed && Math.hypot(p.x - l.x, (p.y - l.y) * 1.7) < l.radius) return l;
+          }
+          for (let i = gameState.strawberries.length - 1; i >= 0; i--) {
+            const s = gameState.strawberries[i];
+            if (!s.placed && Math.hypot(p.x - s.x, p.y - s.y) < 30) return s;
+          }
+          for (let i = gameState.assembledCake.creamFilling.length - 1; i >= 0; i--) {
+            const r = gameState.assembledCake.creamFilling[i];
+            if (!r.placed && Math.hypot(p.x - r.x, p.y - r.y) < 60) return r;
+          }
+        }
+        for (let i = gameState.decorations.length - 1; i >= 0; i--) {
+          const d = gameState.decorations[i];
+          if (Math.hypot(p.x - d.x, p.y - d.y) < 30 * d.scale) return d;
+        }
+        return null;
+      }
+
+      function makePreviewSlice() {
+        return {
+          x: W * 0.52,
+          y: H * 0.51,
+          rotation: -0.04,
+          vertices: defaultSliceVertices(),
+          cutPores: Array.from({ length: 24 }, (_, i) => ({ x: -84 + (i % 6) * 24, y: -36 + Math.floor(i / 6) * 18, r: 1.3, alpha: 0.14 })),
+          cutStrawberry: { x: 18, y: -7, scale: 1 },
+          topCream: [{ x: 40, y: -44, size: 15, color: "#fffdf4", nozzle: "star", angle: 0 }],
+          sugar: 0.2,
+          gloss: 0.2,
+          tint: 0.2
+        };
+      }
+
+      function seedParticles(showcase = false) {
+        const count = showcase ? 90 : 38;
+        gameState.particles = Array.from({ length: count }, () => makeParticle(true));
+      }
+
+      function makeParticle(randomY) {
+        const colors = ["#ffd2e3", "#e5f4b8", "#dcecff", "#fff0a8", "#eadfff"];
+        return {
+          x: Math.random() * W,
+          y: randomY ? Math.random() * H : -12,
+          vy: 18 + Math.random() * 34,
+          sway: 12 + Math.random() * 20,
+          size: 1.2 + Math.random() * 3.2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          spin: Math.random() * TAU,
+          spinSpeed: -1 + Math.random() * 2,
+          seed: Math.random() * 10
+        };
+      }
+
+      function drawParticles() {
+        ctx.save();
+        gameState.particles.forEach(p => {
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, TAU);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      }
+
+      function toggleMusic() {
+        ensureAudio();
+        gameState.musicOn = !gameState.musicOn;
+        document.getElementById("musicBtn").textContent = gameState.musicOn ? "♪" : "♩";
+        if (gameState.musicOn) startMusic();
+        else stopMusic();
+      }
+
+      function startMusic() {
+        if (!audioCtx || musicTimer) return;
+        setupMusicBoxBus();
+        scheduleMusicBoxLoop(audioCtx.currentTime + 0.06);
+        musicTimer = setInterval(() => {
+          if (gameState.musicOn && audioCtx) scheduleMusicBoxLoop(audioCtx.currentTime + 0.08);
+        }, 18000);
+      }
+
+      function stopMusic() {
+        clearInterval(musicTimer);
+        musicTimer = null;
+        musicVoices.forEach(node => {
+          try { node.stop(); } catch (error) { }
+        });
+        musicVoices = [];
+        if (musicBus) {
+          try { musicBus.disconnect(); } catch (error) { }
+          musicBus = null;
+        }
+        if (musicDelay) {
+          try { musicDelay.disconnect(); } catch (error) { }
+          musicDelay = null;
+        }
+      }
+
+      function setupMusicBoxBus() {
+        if (musicBus || !audioCtx) return;
+        musicBus = audioCtx.createGain();
+        musicBus.gain.value = 0.18;
+        musicDelay = audioCtx.createDelay(0.8);
+        musicDelay.delayTime.value = 0.24;
+        const feedback = audioCtx.createGain();
+        feedback.gain.value = 0.16;
+        musicBus.connect(audioCtx.destination);
+        musicBus.connect(musicDelay);
+        musicDelay.connect(feedback);
+        feedback.connect(musicDelay);
+        musicDelay.connect(audioCtx.destination);
+      }
+
+      function scheduleMusicBoxLoop(startAt) {
+        const melody = [
+          ["E5", 0.0], ["G5", 0.4], ["C6", 0.8], ["B5", 1.2], ["A5", 1.8], ["G5", 2.2], ["F5", 2.6], ["E5", 3.0],
+          ["G5", 4.0], ["B5", 4.35], ["D6", 4.7], ["G6", 5.05], ["E6", 5.7], ["C6", 6.1], ["A5", 6.5],
+          ["C6", 8.0], ["E6", 8.4], ["G6", 8.8], ["C7", 9.2], ["B6", 9.85], ["G6", 10.25], ["E6", 10.65],
+          ["A5", 12.0], ["C6", 12.4], ["F6", 12.8], ["E6", 13.2], ["D6", 13.85], ["B5", 14.25], ["G5", 14.65], ["E5", 15.2]
+        ];
+        melody.forEach(([note, offset], i) => {
+          const accent = i % 4 === 2 ? 1.12 : 1;
+          scheduleMusicBoxNote(noteFreq(note), startAt + offset, 0.32, 0.08 * accent);
+        });
+      }
+
+      function scheduleMusicBoxNote(freq, startAt, dur, vol) {
+        if (!audioCtx || !musicBus) return;
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        overtone.type = "sine";
+        osc.frequency.setValueAtTime(freq, startAt);
+        overtone.frequency.setValueAtTime(freq * 2, startAt);
+        gain.gain.setValueAtTime(0.0001, startAt);
+        gain.gain.exponentialRampToValueAtTime(vol, startAt + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.006, startAt + dur);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur + 0.65);
+        osc.connect(gain);
+        overtone.connect(gain);
+        gain.connect(musicBus);
+        osc.start(startAt);
+        overtone.start(startAt);
+        osc.stop(startAt + dur + 0.7);
+        overtone.stop(startAt + dur + 0.7);
+        musicVoices.push(osc, overtone);
+        osc.onended = () => {
+          musicVoices = musicVoices.filter(node => node !== osc && node !== overtone);
+          try { gain.disconnect(); } catch (error) { }
+        };
+      }
+
+      function noteFreq(name) {
+        const match = /^([A-G])(#?)(\d)$/.exec(name);
+        const base = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 };
+        const semitone = base[match[1]] + (match[2] ? 1 : 0) + (Number(match[3]) - 4) * 12;
+        return 440 * Math.pow(2, semitone / 12);
+      }
+
+      function softSound(kind) {
+        if (!audioCtx) return;
+        const table = {
+          squish: [145, 95, 0.045, "triangle"],
+          roll: [190, 160, 0.03, "sine"],
+          poke: [420, 280, 0.025, "triangle"],
+          cut: [520, 180, 0.035, "sawtooth"],
+          cream: [260, 340, 0.022, "sine"],
+          sugar: [850, 620, 0.012, "triangle"],
+          brush: [300, 230, 0.018, "sine"],
+          ding: [760, 1020, 0.035, "sine"],
+          photo: [880, 420, 0.04, "square"]
+        };
+        const [from, to, vol, type] = table[kind] || table.ding;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(from, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, to), now + 0.12);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      function playTone(freq, dur, vol, type) {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
+      }
+
+      function toolIconSvg(type) {
+        return `<svg viewBox="0 0 32 32" aria-hidden="true">${iconPath(type)}</svg>`;
+      }
+
+      function iconPath(type) {
+        const stroke = `fill="none" stroke="#9c82a8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`;
+        if (type === "roller") return `<path d="M7 16h18M9 12h14v8H9z" ${stroke}/>`;
+        if (type === "toothbrush") return `<path d="M7 23 21 9M19 7l6 6M20 10l4-4M22 12l4-4" ${stroke}/>`;
+        if (type === "brush") return `<path d="M8 24 20 12M18 10l5-5 4 4-5 5" ${stroke}/>`;
+        if (type === "cream") return `<path d="M12 5h8l-2 15h-4L12 5zM14 23c4-3 7 1 3 4-2 1-5 0-7-2" ${stroke}/>`;
+        if (type === "knife") return `<path d="M7 25 25 7 18 24z" ${stroke}/>`;
+        if (type === "needle") return `<path d="M7 25 24 8M7 25a3 3 0 1 0 4-4" ${stroke}/>`;
+        if (type === "sifter") return `<path d="M7 14c2-4 14-4 18 0v6c-5 3-13 3-18 0v-6zM25 17h4" ${stroke}/>`;
+        if (type === "gloss") return `<path d="M9 24 20 13M18 11l4-5 4 4-5 4M14 8c2-3 4-3 6 0" ${stroke}/>`;
+        if (type === "cutter") return `<circle cx="16" cy="16" r="10" ${stroke}/><path d="M10 8h12" ${stroke}/>`;
+        return `<path d="M10 20c-2-4 1-10 6-10s8 6 6 10c-2 4-10 4-12 0z" ${stroke}/>`;
+      }
+
+      function drawSoftHighlight(x, y, w, h) {
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(x, y, w, h, -0.2, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSelection(x, y, r) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.strokeStyle = "rgba(118, 166, 210, 0.7)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.lineTo(x + w - rr, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + rr);
+        c.lineTo(x + w, y + h - rr);
+        c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        c.lineTo(x + rr, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - rr);
+        c.lineTo(x, y + rr);
+        c.quadraticCurveTo(x, y, x + rr, y);
+        c.closePath();
+      }
+
+      function scallopCircle(x, y, r, points) {
+        ctx.beginPath();
+        for (let i = 0; i <= points * 2; i++) {
+          const a = i * TAU / (points * 2);
+          const rr = r + Math.sin(a * points) * 2.4;
+          const px = x + Math.cos(a) * rr;
+          const py = y + Math.sin(a) * rr;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      function heartPath(x, y, size) {
+        const s = size / 44;
+        ctx.beginPath();
+        ctx.moveTo(x, y + 18 * s);
+        ctx.bezierCurveTo(x - 45 * s, y - 8 * s, x - 30 * s, y - 39 * s, x - 6 * s, y - 28 * s);
+        ctx.bezierCurveTo(x, y - 43 * s, x + 34 * s, y - 37 * s, x + 31 * s, y - 10 * s);
+        ctx.bezierCurveTo(x + 29 * s, y + 5 * s, x + 13 * s, y + 13 * s, x, y + 18 * s);
+      }
+
+      function tinyStar(x, y, r, rot) {
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rr = i % 2 === 0 ? r : r * 0.48;
+          const a = rot - Math.PI / 2 + i * TAU / 10;
+          const px = x + Math.cos(a) * rr;
+          const py = y + Math.sin(a) * rr;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
